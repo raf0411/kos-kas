@@ -18,11 +18,87 @@ var expenses: [Expense] = [
     Expense(price: 45000, category: .food, name: "Pizza"),
     Expense(price: 25000, category: .rent, name: "Kos"),
     Expense(price: 25000, category: .subscriptions, name: "Netflix")
-
 ]
 
+func addExpense(inputSplitted: [String]) {
+    guard inputSplitted.count > 1 else {
+        print("please input the price, category, and name!")
+        return
+    }
+    
+    if let price = Double(inputSplitted[1]) {
+        if let category = Category(rawValue: String(inputSplitted[2])) {
+            
+            let name = inputSplitted.dropFirst(3).joined(separator: " ").capitalized
+            
+            let newExpense = Expense(price: price, category: category, name: name)
+            
+            expenses.append(newExpense)
+            
+            print("added new expense!")
+        } else {
+            print("please input a valid category!")
+        }
+    } else {
+        print("please input a valid amount!")
+    }
+}
+ 
+func calculateTotal() {
+    var totals: [Category: Double] = [:]
+    
+    for expense in expenses {
+        totals[expense.category, default: 0] += expense.price
+    }
+    
+    for (category, total) in totals {
+        print("\(category): Rp \(total)")
+    }
+    
+    print("Grand Total: Rp \(totals.values.reduce(0, +))")
+}
+
+func listExpenses(inputSplitted: [String]) {
+    if inputSplitted.count > 1 {
+        if let filteredCategory = Category(rawValue: String(inputSplitted[1])) {
+            for expense in expenses {
+                if filteredCategory == expense.category {
+                    print("\(expense.name) | Rp \(expense.price) | \(expense.category)")
+                }
+            }
+        } else {
+            print("invalid category!")
+        }
+        
+    } else {
+        for expense in expenses {
+            print("\(expense.name) | Rp \(expense.price) | \(expense.category)")
+        }
+    }
+}
+
+func deleteExpense(inputSplitted: [String]) {
+    guard inputSplitted.count > 1 else {
+        print("please input the index to delete!")
+        return
+    }
+    
+    if let index = Int(inputSplitted[1]) {
+        if expenses.count > index {
+            expenses.remove(at: index)
+            print("removed expense successfully!")
+        } else {
+            print("index unavailable!")
+        }
+    } else {
+        print("invalid index!")
+    }
+}
+
+print("[add | list | total | delete | quit]")
+
 while let input = readLine() {
-    let inputSplitted = input.split(separator: " ")
+    let inputSplitted = input.split(separator: " ").map(String.init)
     
     guard let command = inputSplitted.first else {
         print("invalid command!")
@@ -31,80 +107,16 @@ while let input = readLine() {
     
     switch command {
     case "add":
-        guard inputSplitted.count > 1 else {
-            print("please input the price, category, and name!")
-            break
-        }
-        
-        if let price = Double(inputSplitted[1]) {
-            if let category = Category(rawValue: String(inputSplitted[2])) {
-                
-                let name = inputSplitted.dropFirst(3).joined(separator: " ").capitalized
-                
-                let newExpense = Expense(price: price, category: category, name: name)
-                
-                expenses.append(newExpense)
-                
-                print("added new expense!")
-                break
-            } else {
-                print("please input a valid category!")
-                break
-            }
-        } else {
-            print("please input a valid amount!")
-            break
-        }
+        addExpense(inputSplitted: inputSplitted)
+        break
     case "list":
-        if inputSplitted.count > 1 {
-            if let filteredCategory = Category(rawValue: String(inputSplitted[1])) {
-                for expense in expenses {
-                    if filteredCategory == expense.category {
-                        print("\(expense.name) | Rp \(expense.price) | \(expense.category)")
-                    }
-                }
-            } else {
-                print("invalid category!")
-            }
-            
-        } else {
-            for expense in expenses {
-                print("\(expense.name) | Rp \(expense.price) | \(expense.category)")
-            }
-        }
-        
+        listExpenses(inputSplitted: inputSplitted)
         break
     case "total":
-        var totals: [Category: Double] = [:]
-        
-        for expense in expenses {
-            totals[expense.category, default: 0] += expense.price
-        }
-        
-        for (category, total) in totals {
-            print("\(category): Rp \(total)")
-        }
-        
-        print("Grand Total: Rp \(totals.values.reduce(0, +))")
-        
+        calculateTotal()
         break
     case "delete":
-        guard inputSplitted.count > 1 else {
-            print("please input the index to delete!")
-            break
-        }
-        
-        if let index = Int(inputSplitted[1]) {
-            if expenses.count > index {
-                expenses.remove(at: index)
-                print("removed expense successfully!")
-            } else {
-                print("index unavailable!")
-            }
-        } else {
-            print("invalid index!")
-        }
-        
+        deleteExpense(inputSplitted: inputSplitted)
         break
     case "quit":
         print("program ended.")
