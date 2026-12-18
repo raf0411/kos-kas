@@ -1,40 +1,116 @@
 import Foundation
 
-enum Category {
-    case food, rent, subscriptions
-}
-
 struct Expense {
-    let name: String?;
-    let amount: Double?;
-    let category: Category?;
+    var price: Double
+    var category: Category
+    var name: String
 }
 
-var expenses: [Expense] = []
+enum Category: String {
+    case food, rent, subscriptions, fees, shopping, misc
+}
 
-var input: String? = ""
+var expenses: [Expense] = [
+    Expense(price: 25000, category: .food, name: "Nasi Goreng"),
+    Expense(price: 22000, category: .food, name: "Permen"),
+    Expense(price: 21000, category: .food, name: "Ikan Goreng"),
+    Expense(price: 1000, category: .food, name: "Cokelat"),
+    Expense(price: 45000, category: .food, name: "Pizza"),
+    Expense(price: 25000, category: .rent, name: "Kos"),
+    Expense(price: 25000, category: .subscriptions, name: "Netflix")
 
-while input != "exit" {
-    input = readLine()
-    let inputSplitted = input?.split(separator: " ", maxSplits: 3)
-    let command = inputSplitted?[0]
+]
+
+while let input = readLine() {
+    let inputSplitted = input.split(separator: " ")
+    
+    guard let command = inputSplitted.first else {
+        print("invalid command!")
+        break
+    }
     
     switch command {
     case "add":
-        let name = inputSplitted?[3] ?? ""
-        let amount: Double? = Double(inputSplitted?[1] ?? "")
-        let categoryInput = inputSplitted?[2] ?? ""
-        var category = ""
+        guard inputSplitted.count > 1 else {
+            print("please input the price, category, and name!")
+            break
+        }
         
-        let newExpense = Expense(name: String(name), amount: amount, category: category)
+        if let price = Double(inputSplitted[1]) {
+            if let category = Category(rawValue: String(inputSplitted[2])) {
+                
+                let name = inputSplitted.dropFirst(3).joined(separator: " ").capitalized
+                
+                let newExpense = Expense(price: price, category: category, name: name)
+                
+                expenses.append(newExpense)
+                
+                print("added new expense!")
+                break
+            } else {
+                print("please input a valid category!")
+                break
+            }
+        } else {
+            print("please input a valid amount!")
+            break
+        }
+    case "list":
+        if inputSplitted.count > 1 {
+            if let filteredCategory = Category(rawValue: String(inputSplitted[1])) {
+                for expense in expenses {
+                    if filteredCategory == expense.category {
+                        print("\(expense.name) | Rp \(expense.price) | \(expense.category)")
+                    }
+                }
+            } else {
+                print("invalid category!")
+            }
+            
+        } else {
+            for expense in expenses {
+                print("\(expense.name) | Rp \(expense.price) | \(expense.category)")
+            }
+        }
         
+        break
+    case "total":
+        var totals: [Category: Double] = [:]
+        
+        for expense in expenses {
+            totals[expense.category, default: 0] += expense.price
+        }
+        
+        for (category, total) in totals {
+            print("\(category): Rp \(total)")
+        }
+        
+        print("Grand Total: Rp \(totals.values.reduce(0, +))")
+        
+        break
+    case "delete":
+        guard inputSplitted.count > 1 else {
+            print("please input the index to delete!")
+            break
+        }
+        
+        if let index = Int(inputSplitted[1]) {
+            if expenses.count > index {
+                expenses.remove(at: index)
+                print("removed expense successfully!")
+            } else {
+                print("index unavailable!")
+            }
+        } else {
+            print("invalid index!")
+        }
+        
+        break
+    case "quit":
+        print("program ended.")
+        exit(0)
     default:
-        print("invalid command")
+        print("invalid command!")
+        break
     }
-}
-
-print("Bye :)")
-
-func calculateTotals() {
-    
 }
